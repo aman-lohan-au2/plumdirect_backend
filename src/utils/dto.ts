@@ -68,8 +68,10 @@ export function customerJobDto(j: JobLike) {
   };
 }
 
+export type CustomerJobSignals = { frequentUser?: boolean; highHiringIntent?: boolean };
+
 /** A job as a plumber sees it in his feed or on the job screen. No customer details, ever. */
-export function plumberJobDto(j: JobLike, km: number | null, invited: boolean) {
+export function plumberJobDto(j: JobLike, km: number | null, invited: boolean, signals: CustomerJobSignals = {}) {
   return {
     id: String(j._id),
     title: j.title,
@@ -93,11 +95,13 @@ export function plumberJobDto(j: JobLike, km: number | null, invited: boolean) {
     customerFirstName: j.customerFirstName ?? '',
     hiredPlumberId: j.hiredPlumberId ?? null,
     progress: j.progress ?? null,
+    frequentUser: signals.frequentUser === true,
+    highHiringIntent: signals.highHiringIntent === true,
   };
 }
 
-export function feedJobDto(entry: FeedEntryFields, job: JobLike) {
-  return plumberJobDto(job, entry.distanceKm, entry.invited ?? false);
+export function feedJobDto(entry: FeedEntryFields, job: JobLike, signals: CustomerJobSignals = {}) {
+  return plumberJobDto(job, entry.distanceKm, entry.invited ?? false, signals);
 }
 
 /** The customer's details, for a plumber they tapped Interested on. */

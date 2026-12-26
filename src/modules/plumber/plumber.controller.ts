@@ -6,6 +6,7 @@ import { FeedEntry } from '../../models/FeedEntry';
 import { Job } from '../../models/Job';
 import { MyJob } from '../../models/MyJob';
 import { Plumber } from '../../models/Plumber';
+import { signalsForCustomers, signalsOf } from '../../services/customerSignals.service';
 import { distanceKm, fromPoint, lookupPostcode, toPoint } from '../../services/geo.service';
 import { notifyAdmins } from '../../services/notify.service';
 import { contactDto, feedJobDto, myJobDto, plumberJobDto, plumberSelfDto } from '../../utils/dto';
@@ -145,9 +146,10 @@ export async function feed(req: Request, res: Response) {
   const entries = await FeedEntry.find({ plumberId: uid }).sort({ createdAt: -1 }).limit(100).lean();
   const jobs = await Job.find({ _id: { $in: entries.map((e) => e.jobId) }, status: { $in: ['open', 'hiredPending'] } }).lean();
   const byId = new Map(jobs.map((j) => [String(j._id), j]));
+  const signals = await signalsForCustomers(jobs.map((j) => j.customerId));
   const data = entries.flatMap((e) => {
     const job = byId.get(e.jobId);
-    return job ? [feedJobDto(e, job)] : [];
+    return job ? [feedJobDto(e, job, signalsOf(signals, job.customerId))] : [];
   });
   res.json({ success: true, data });
 }
@@ -172,7 +174,8 @@ export async function getJob(req: Request, res: Response) {
   const base = fromPoint(p.baseLocation);
   const exact = fromPoint(job.contact?.exactLocation);
   const km = entry?.distanceKm ?? (base && exact ? distanceKm(base, exact) : null);
-  res.json({ success: true, data: plumberJobDto(job, km, entry?.invited ?? false) });
+  const signals = await signalsForCustomers([job.customerId]);
+  res.json({ success: true, data: plumberJobDto(job, km, entry?.invited ?? false, signalsOf(signals, job.customerId)) });
 }
 
 /** The customer's details, only once they tapped Interested on this plumber. */
