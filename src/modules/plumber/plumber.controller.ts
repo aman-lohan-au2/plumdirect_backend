@@ -112,6 +112,7 @@ export async function updateCoverage(req: Request, res: Response) {
       $set: {
         baseTown: place.town,
         basePostcode: place.postcode,
+        baseAddress: place.address,
         baseLocation: toPoint(place.lat, place.lng),
         serviceRadiusKm: Math.round(radiusMiles / 0.621371),
       },
@@ -119,7 +120,10 @@ export async function updateCoverage(req: Request, res: Response) {
     { new: true }
   ).lean();
   if (!p) throw notFound('Finish setting up your account first.');
-  res.json({ success: true, data: { town: place.town, postcode: place.postcode, plumber: plumberSelfDto(p) } });
+  res.json({
+    success: true,
+    data: { town: place.town, postcode: place.postcode, address: place.address, plumber: plumberSelfDto(p) },
+  });
 }
 
 export async function toggleSaved(req: Request, res: Response) {

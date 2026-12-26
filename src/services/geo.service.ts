@@ -6,6 +6,33 @@ export interface PostcodeLocation {
   lat: number;
   lng: number;
   town: string;
+  /** Ward, town, region and country for this postcode. A postcode has no street address. */
+  address: string;
+  ward: string;
+  region: string;
+  country: string;
+}
+
+function cleanPart(value: string | null | undefined): string {
+  return String(value ?? '')
+    .replace(/, City of$/, '')
+    .replace(/, unparished area$/, '')
+    .trim();
+}
+
+/** Joins the place names a postcode resolves to, skipping blanks and repeats. */
+export function formatPlaceAddress(parts: Array<string | null | undefined>): string {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of parts) {
+    const text = cleanPart(part);
+    if (!text) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+  }
+  return out.join(', ');
 }
 
 const POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
@@ -46,6 +73,10 @@ export async function lookupPostcode(raw: string): Promise<PostcodeLocation> {
       latitude: number | null;
       longitude: number | null;
       admin_district: string | null;
+      admin_ward: string | null;
+      admin_county: string | null;
+      region: string | null;
+      country: string | null;
     };
   };
   const r = body.result;
@@ -53,12 +84,20 @@ export async function lookupPostcode(raw: string): Promise<PostcodeLocation> {
     throw badRequest("We couldn't place that postcode on a map.");
   }
 
+  const town = cleanPart(r.admin_district) || r.outcode;
+  const ward = cleanPart(r.admin_ward);
+  const region = cleanPart(r.region);
+  const country = cleanPart(r.country);
   return {
     postcode: r.postcode,
     outcode: r.outcode,
     lat: r.latitude,
     lng: r.longitude,
-    town: (r.admin_district ?? r.outcode).replace(/, City of$/, ''),
+    town,
+    ward,
+    region,
+    country,
+    address: formatPlaceAddress([ward, town, r.admin_county, region, country]),
   };
 }
 

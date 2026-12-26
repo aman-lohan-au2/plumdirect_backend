@@ -31,6 +31,8 @@ const plumberSchema = new Schema(
 
     baseTown: { type: String, default: '' },
     basePostcode: { type: String, default: '' },
+    /** Place the postcode resolves to, e.g. "Abbey, Reading, South East, England". */
+    baseAddress: { type: String, default: '' },
     baseLocation: { type: pointSchema, required: true },
     serviceRadiusKm: { type: Number, default: 24 },
 

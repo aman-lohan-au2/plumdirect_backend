@@ -34,6 +34,8 @@ const contactSchema = new Schema(
     customerName: { type: String, default: '' },
     customerPhone: { type: String, default: '' },
     postcode: { type: String, default: '' },
+    town: { type: String, default: '' },
+    address: { type: String, default: '' },
     exactLocation: { type: pointSchema, required: true },
   },
   { _id: false }

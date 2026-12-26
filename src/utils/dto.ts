@@ -38,6 +38,7 @@ export function customerJobDto(j: JobLike) {
     areaLabel: j.areaLabel,
     outcode: j.outcode,
     postcode: j.contact?.postcode ?? '',
+    address: j.contact?.address ?? '',
     status: j.status,
     responders: (j.responders ?? []).map((r) => ({
       plumberId: r.plumberId,
@@ -105,6 +106,8 @@ export function contactDto(j: JobLike) {
     customerName: j.contact?.customerName ?? '',
     customerPhone: j.contact?.customerPhone ?? '',
     postcode: j.contact?.postcode ?? '',
+    address: j.contact?.address ?? '',
+    town: j.contact?.town ?? '',
     exactLocation: fromPoint(j.contact?.exactLocation),
   };
 }
@@ -173,6 +176,7 @@ export function plumberSelfDto(p: WithId<PlumberFields>) {
     rejectionReason: p.rejectionReason ?? null,
     baseTown: p.baseTown,
     basePostcode: p.basePostcode,
+    baseAddress: p.baseAddress || [p.baseTown, p.basePostcode].filter(Boolean).join(', '),
     baseLocation: fromPoint(p.baseLocation),
     serviceRadiusKm: p.serviceRadiusKm,
     subscription: p.subscription,

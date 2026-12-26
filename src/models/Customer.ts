@@ -5,6 +5,11 @@ const addressSchema = new Schema(
     label: { type: String, default: 'Home' },
     line: { type: String, default: '' },
     postcode: { type: String, default: '' },
+    town: { type: String, default: '' },
+    /** Place the postcode resolves to. The street line stays whatever the customer typed. */
+    address: { type: String, default: '' },
+    lat: { type: Number, default: null },
+    lng: { type: Number, default: null },
   },
   { _id: false }
 );

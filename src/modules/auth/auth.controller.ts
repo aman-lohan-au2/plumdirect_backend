@@ -210,6 +210,7 @@ export async function completeSignup(req: Request, res: Response) {
           verification: env.autoApprovePlumbers ? 'approved' : 'pending',
           baseTown: place.town,
           basePostcode: place.postcode,
+          baseAddress: place.address,
           baseLocation: toPoint(place.lat, place.lng),
           serviceRadiusKm: Math.round(radiusMiles / 0.621371),
         },

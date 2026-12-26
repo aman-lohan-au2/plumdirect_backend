@@ -255,6 +255,7 @@ async function createAccounts(): Promise<void> {
       verification: p.approved ? 'approved' : 'pending',
       baseTown: p.town,
       basePostcode: p.postcode,
+      baseAddress: `${p.town}, ${p.postcode}`,
       baseLocation: toPoint(p.lat, p.lng),
       serviceRadiusKm: Math.round(p.radiusMiles / 0.621371),
       subscription: p.subscription,

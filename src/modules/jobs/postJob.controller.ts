@@ -95,6 +95,8 @@ export async function postJob(req: Request, res: Response) {
         customerName: customerName || firstName,
         customerPhone: user.phone,
         postcode: place.postcode,
+        town: place.town,
+        address: place.address,
         exactLocation: toPoint(place.lat, place.lng),
       },
     });

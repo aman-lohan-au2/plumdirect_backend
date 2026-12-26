@@ -249,6 +249,7 @@ export async function createPlumber(req: Request, res: Response) {
     reviewedAt: new Date(),
     baseTown: place.town,
     basePostcode: place.postcode,
+    baseAddress: place.address,
     baseLocation: toPoint(place.lat, place.lng),
     serviceRadiusKm: Math.round(radiusMiles / 0.621371),
     subscription: 'trialing',

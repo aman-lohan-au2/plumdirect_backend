@@ -3,6 +3,7 @@ import { Router } from 'express';
 import adminRoutes from './admin';
 import authRoutes from './auth';
 import customerRoutes from './customer';
+import geoRoutes from './geo';
 import jobsRoutes from './jobs';
 import notificationsRoutes from './notifications';
 import plumberRoutes from './plumber';
@@ -16,6 +17,7 @@ export function createApiRouter(): Router {
   const router = Router();
   router.use('/auth', authRoutes);
   router.use('/customer', customerRoutes);
+  router.use('/geo', geoRoutes);
   router.use('/plumber', plumberRoutes);
   router.use('/jobs', jobsRoutes);
   router.use('/plumbers', plumbersRouter);

@@ -5,6 +5,7 @@ import { badRequest, forbidden, notFound } from '../../middleware/errorHandler';
 import { Customer } from '../../models/Customer';
 import { Job } from '../../models/Job';
 import { emailProblem } from '../../services/email.service';
+import { lookupPostcode } from '../../services/geo.service';
 import { customerJobDto } from '../../utils/dto';
 
 function customerJson(c: { name?: string | null; email?: string | null; phone?: string | null; marketing?: boolean | null; addresses?: unknown; alerts?: unknown }) {
@@ -42,11 +43,21 @@ export async function updateMe(req: Request, res: Response) {
   }
   if (body.marketing !== undefined) set.marketing = body.marketing === true;
   if (Array.isArray(body.addresses)) {
-    set.addresses = (body.addresses as Record<string, unknown>[]).slice(0, 10).map((a) => ({
-      label: String(a.label ?? 'Home').slice(0, 30),
-      line: String(a.line ?? '').slice(0, 120),
-      postcode: String(a.postcode ?? '').slice(0, 10),
-    }));
+    const saved = [];
+    for (const a of (body.addresses as Record<string, unknown>[]).slice(0, 10)) {
+      const place = await lookupPostcode(String(a.postcode ?? ''));
+      const line = String(a.line ?? '').trim().slice(0, 120);
+      saved.push({
+        label: String(a.label ?? 'Home').slice(0, 30),
+        line: line || place.address,
+        postcode: place.postcode,
+        town: place.town,
+        address: place.address,
+        lat: place.lat,
+        lng: place.lng,
+      });
+    }
+    set.addresses = saved;
   }
   if (body.alerts && typeof body.alerts === 'object') {
     for (const [k, v] of Object.entries(body.alerts as Record<string, unknown>)) set[`alerts.${k.replace(/[^\w]/g, '')}`] = v === true;
