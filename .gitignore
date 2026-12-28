@@ -5,7 +5,7 @@ coverage/
 *.tsbuildinfo
 
 # Uploaded job photos and plumber ID documents
-uploads/
+/uploads/
 
 # Logs
 logs/
@@ -35,3 +35,4 @@ Desktop.ini
 
 # Cursor / local caches
 .cursor/
+.envn
