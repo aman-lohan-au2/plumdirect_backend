@@ -7,7 +7,7 @@ import * as c from './auth.controller';
 
 const router = Router();
 
-// Codes are cheap to guess in bulk, so sign-in is rate limited per IP.
+// Extra guard per internet address. Phone-number counts live in the database.
 const codeLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,

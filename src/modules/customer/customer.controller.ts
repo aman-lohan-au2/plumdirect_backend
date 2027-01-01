@@ -63,7 +63,7 @@ export async function updateMe(req: Request, res: Response) {
     for (const [k, v] of Object.entries(body.alerts as Record<string, unknown>)) set[`alerts.${k.replace(/[^\w]/g, '')}`] = v === true;
   }
 
-  const c = await Customer.findByIdAndUpdate(uidOf(req), { $set: set }, { new: true }).lean();
+  const c = await Customer.findByIdAndUpdate(uidOf(req), { $set: set }, { returnDocument: 'after' }).lean();
   if (!c) throw notFound('Finish setting up your account first.');
   res.json({ success: true, data: customerJson(c) });
 }

@@ -220,7 +220,7 @@ export async function closeJob(req: Request, res: Response) {
         },
       },
       { $set: { rating: { $round: [{ $divide: ['$ratingTotal', '$reviewCount'] }, 1] } } },
-    ]);
+    ], { updatePipeline: true });
   }
 
   // After a confirmed hire the other plumbers' entries were removed (see

@@ -112,7 +112,7 @@ export async function resolveDispute(req: Request, res: Response) {
           },
         },
       },
-    ]);
+    ], { updatePipeline: true });
   }
   res.json({ success: true });
 }

@@ -12,6 +12,7 @@ import { EmailCode } from '../../models/EmailCode';
 import { OtpCode } from '../../models/OtpCode';
 import { Plumber } from '../../models/Plumber';
 import { User } from '../../models/User';
+import { countPhoneAttempt, OTP_SEND_LIMIT, OTP_VERIFY_LIMIT } from '../../services/authAttempt.service';
 import { emailProblem, sendCodeEmail } from '../../services/email.service';
 import { lookupPostcode, toPoint } from '../../services/geo.service';
 import { notifyAdmins } from '../../services/notify.service';
@@ -45,6 +46,7 @@ function userJson(u: { _id: unknown; phone: string; accountType: string | null }
 export async function sendOtp(req: Request, res: Response) {
   const phone = toE164(req.body?.phone);
   if (!UK_MOBILE_RE.test(phone)) throw badRequest('Enter a valid UK mobile number.');
+  await countPhoneAttempt('send', phone, OTP_SEND_LIMIT);
 
   const existing = await OtpCode.findOne({ phone }).lean();
   if (existing && Date.now() - new Date(existing.sentAt).getTime() < RESEND_AFTER_MS) {
@@ -68,6 +70,8 @@ export async function sendOtp(req: Request, res: Response) {
 export async function verifyOtp(req: Request, res: Response) {
   const phone = toE164(req.body?.phone);
   const code = String(req.body?.code ?? '').trim();
+  if (!UK_MOBILE_RE.test(phone)) throw badRequest('Enter a valid UK mobile number.');
+  await countPhoneAttempt('verify', phone, OTP_VERIFY_LIMIT);
 
   const otp = await OtpCode.findOne({ phone });
   if (!otp || otp.expiresAt.getTime() < Date.now()) throw badRequest('That code has expired. Ask for a new one.');
@@ -83,7 +87,7 @@ export async function verifyOtp(req: Request, res: Response) {
   const user = await User.findOneAndUpdate(
     { phone },
     { $setOnInsert: { phone, accountType: null }, $set: { lastSignInAt: new Date(), sessionId } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   // The previous phone is signed out, so it must stop getting this account's pushes.
   await Device.deleteMany({ userId: String(user._id) });

@@ -91,7 +91,7 @@ export async function updateMe(req: Request, res: Response) {
     }
   }
 
-  const p = await Plumber.findByIdAndUpdate(uid, { $set: set }, { new: true }).lean();
+  const p = await Plumber.findByIdAndUpdate(uid, { $set: set }, { returnDocument: 'after' }).lean();
   if (!p) throw notFound('Finish setting up your account first.');
   if (set.verification === 'pending') {
     await notifyAdmins(
@@ -118,7 +118,7 @@ export async function updateCoverage(req: Request, res: Response) {
         serviceRadiusKm: Math.round(radiusMiles / 0.621371),
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!p) throw notFound('Finish setting up your account first.');
   res.json({
